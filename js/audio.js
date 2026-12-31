@@ -1,8 +1,6 @@
 /* 羊羊庙会 · 音效（WebAudio 合成）与背景音乐
- * 背景音乐：《Shenyang》 Kevin MacLeod (incompetech.com)
- * Licensed under Creative Commons: By Attribution 4.0 License
- * http://creativecommons.org/licenses/by/4.0/
- * 本地文件：audio/shenyang.mp3（二胡 / 琵琶 / 扬琴 / 打击乐，130 BPM）
+ * 背景音乐：《小团圆》纯音乐版，约 3 分 42 秒，整首循环
+ * 本地文件：audio/bgm.mp3
  */
 window.Sound = (function () {
   'use strict';
@@ -12,7 +10,7 @@ window.Sound = (function () {
   let unlocked = false;
 
   // 背景音乐用 <audio> 元素循环播放：file:// 本地打开和移动端都能用
-  const bgm = new Audio('audio/shenyang.mp3');
+  const bgm = new Audio('audio/bgm.mp3');
   bgm.loop = true;
   bgm.preload = 'auto';
   bgm.volume = 0.48;

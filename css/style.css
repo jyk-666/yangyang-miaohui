@@ -1023,11 +1023,6 @@ svg .inc-tip { transition: fill .3s; }
   color: #7a5230; margin-top: 7px;
 }
 #btn-restart-all { width: auto; padding: 13px 40px; }
-.ending-credit {
-  margin-top: 11px; font-size: 10.5px; line-height: 1.4; letter-spacing: .3px;
-  color: rgba(255, 233, 196, .6);
-}
-.ending-credit a { color: inherit; text-decoration: underline; text-underline-offset: 2px; white-space: nowrap; }
 
 /* ============================================================
    SVG 内部小动画
