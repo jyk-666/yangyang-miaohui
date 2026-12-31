@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#7c1016">
+<title>羊羊庙会 · 迎财神</title>
+<link rel="icon" href="data:image/svg+xml;charset=utf-8,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20viewBox%3D%270%200%2064%2064%27%3E%3Crect%20width%3D%2764%27%20height%3D%2764%27%20rx%3D%2714%27%20fill%3D%27%23b3161b%27/%3E%3Ccircle%20cx%3D%2732%27%20cy%3D%2734%27%20r%3D%2720%27%20fill%3D%27%23f5c453%27/%3E%3Ctext%20x%3D%2732%27%20y%3D%2742%27%20font-size%3D%2724%27%20font-weight%3D%27bold%27%20text-anchor%3D%27middle%27%20fill%3D%27%238f1114%27%20font-family%3D%27KaiTi%2CSTKaiti%2Cserif%27%3E%E7%A6%8F%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="app">
+  <div id="stage">
+
+    <!-- 全局特效画布（金粉 / 彩带） -->
+    <canvas id="fx"></canvas>
+
+    <!-- 声音开关 -->
+    <button id="btn-sound" aria-label="声音开关" title="声音开关"></button>
+
+    <!-- ============ 场景一：庙门 ============ -->
+    <section id="scene-gate" class="scene active">
+      <div class="gate-sky">
+        <div class="gate-glow"></div>
+        <div class="cloud c1"></div>
+        <div class="cloud c2"></div>
+      </div>
+      <div class="gate-firework fw1"></div>
+      <div class="gate-firework fw2"></div>
+      <div class="gate-firework fw3"></div>
+
+      <div class="temple" id="temple">
+        <div class="roof" id="roof-slot"></div>
+        <div class="lantern lantern-l" id="lantern-l"></div>
+        <div class="lantern lantern-r" id="lantern-r"></div>
+        <div class="plaque"><span>羊羊庙</span></div>
+        <div class="temple-body">
+          <div class="couplet couplet-l">羊羊得意迎新岁</div>
+          <div class="couplet couplet-r">得亿进财纳福来</div>
+          <div class="doorway" id="doorway" role="button" aria-label="点击推开庙门">
+            <div class="door-light"></div>
+            <div class="door-frame">
+              <div class="door-leaf leaf-l" id="leaf-l"></div>
+              <div class="door-leaf leaf-r" id="leaf-r"></div>
+            </div>
+          </div>
+        </div>
+        <div class="steps"></div>
+      </div>
+
+      <div class="sheep-lion lion-l" id="lion-l">
+        <div class="sheep-say">咩，咩~~！</div>
+        <div class="sheep-art" id="lion-l-art"></div>
+      </div>
+      <div class="sheep-lion lion-r" id="lion-r">
+        <div class="sheep-say">咩，咩~~！</div>
+        <div class="sheep-art" id="lion-r-art"></div>
+      </div>
+
+      <div class="gate-hint" id="gate-hint"><span class="hint-hand">☝</span> 轻触庙门 · 迎财神进门</div>
+    </section>
+
+    <!-- ============ 场景二：庙内 ============ -->
+    <section id="scene-hall" class="scene">
+      <div class="hall-bg">
+        <div class="hall-valance"></div>
+        <div class="hall-pillar pillar-l"></div>
+        <div class="hall-pillar pillar-r"></div>
+        <div class="hall-lantern hl-l"></div>
+        <div class="hall-lantern hl-r"></div>
+        <div class="hall-halo"></div>
+        <div class="hall-floor"></div>
+        <div class="hall-carpet"></div>
+      </div>
+
+      <div class="hall-god" id="hall-god"></div>
+
+      <div class="bubble" id="god-bubble">
+        <div class="bubble-text" id="bubble-text"></div>
+      </div>
+
+      <div class="hall-table" id="hall-table"></div>
+
+      <div class="hotspot hs-ding" id="hs-ding">
+        <span class="hs-ring"></span>
+        <span class="hs-tag">上香 · 元宝接接乐</span>
+      </div>
+      <div class="hotspot hs-food" id="hs-food">
+        <span class="hs-ring"></span>
+        <span class="hs-tag">供品 · 羊羊得亿</span>
+      </div>
+
+      <div class="hint-toast" id="hall-toast"></div>
+    </section>
+
+    <!-- ============ 玩法一：元宝接接乐 ============ -->
+    <section id="overlay-catch" class="overlay">
+      <canvas id="catch-canvas"></canvas>
+      <div class="catch-top" id="catch-top">
+        <div class="catch-timerbar"><i id="catch-time-fill"></i></div>
+        <div class="catch-stats">
+          <div class="cs-score">得分 <b id="catch-score">0</b></div>
+          <div class="cs-combo" id="catch-combo">连击 ×1</div>
+          <div class="cs-time" id="catch-time-text">45s</div>
+        </div>
+      </div>
+
+      <div class="catch-start" id="catch-start">
+        <div class="catch-panel">
+          <div class="cp-title">元宝接接乐</div>
+          <div class="cp-sub">拖动财神爷左右移动，接住天上掉下来的好运！</div>
+          <div class="cp-rules" id="catch-rules"></div>
+          <div class="cp-dur-row">
+            <span class="cp-dur-label">时长</span>
+            <div class="dur-pick" id="dur-pick">
+              <button type="button" data-dur="30">30秒</button>
+              <button type="button" data-dur="45" class="on">45秒</button>
+              <button type="button" data-dur="60">60秒</button>
+            </div>
+          </div>
+          <div class="cp-best">历史最佳：<b id="catch-best">0</b> 分</div>
+          <button type="button" class="btn-primary" id="btn-catch-start">开始接财</button>
+        </div>
+      </div>
+
+      <div class="catch-result" id="catch-result">
+        <div class="catch-panel">
+          <div class="cr-ribbon" id="cr-newbest">新纪录！</div>
+          <div class="cp-title small">时间到！</div>
+          <div class="cr-score"><span id="cr-score">0</span><i>分</i></div>
+          <div class="cr-rank" id="cr-rank">日进斗金</div>
+          <div class="cr-rank-sub" id="cr-rank-sub"></div>
+          <div class="cr-stats">
+            <div><span>最高连击</span><b id="cr-combo">0</b></div>
+            <div><span>接住宝贝</span><b id="cr-count">0</b></div>
+            <div><span>历史最佳</span><b id="cr-best">0</b></div>
+          </div>
+          <button type="button" class="btn-primary" id="btn-catch-next">继续 · 上香祈愿 →</button>
+          <button type="button" class="btn-ghost" id="btn-catch-again">再来一局</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 上香（第一人称） ============ -->
+    <section id="overlay-incense" class="overlay">
+      <div class="incense-stage" id="incense-stage">
+        <div class="inc-view" id="inc-view">
+          <div class="inc-bg"></div>
+          <div class="inc-spot"></div>
+          <div class="inc-god" id="inc-god"></div>
+          <div class="inc-pov" id="inc-pov">
+            <div class="inc-vignette"></div>
+            <div class="inc-ding-slot" id="pov-ding-slot"></div>
+            <div class="inc-target" id="inc-target"></div>
+          </div>
+        </div>
+
+        <div class="inc-bless" id="inc-bless">
+          <div class="bless-line" id="bless-l1"></div>
+          <div class="bless-line" id="bless-l2"></div>
+        </div>
+
+        <div class="lighter" id="lighter">
+          <div class="lighter-ring" id="lighter-ring"></div>
+          <div class="lighter-flame" id="lighter-flame"></div>
+          <div class="lighter-body" id="lighter-body"></div>
+          <div class="lighter-tip">按住</div>
+        </div>
+
+        <div class="incense-hint" id="incense-hint">按住打火机 · 点燃供香</div>
+        <button type="button" class="bow-btn" id="btn-bow">🙏 拜一拜</button>
+        <button type="button" class="btn-gold-round" id="btn-back-hall">回到供桌前</button>
+      </div>
+    </section>
+
+    <!-- ============ 玩法二：羊羊得亿 · 合成元宝 ============ -->
+    <section id="overlay-merge" class="overlay">
+      <canvas id="merge-canvas"></canvas>
+      <div class="merge-top" id="merge-top">
+        <div class="mt-title">羊羊得亿 <small>· 合成元宝</small></div>
+        <div class="mt-chain" id="merge-chain"></div>
+        <div class="mt-stats">
+          <span class="mt-gods">羊羊财神 <b id="merge-gods">×0</b></span>
+          <span class="mt-score">财气 <b id="merge-score">0</b></span>
+          <button type="button" id="btn-merge-restart">重开</button>
+        </div>
+      </div>
+
+      <div class="merge-modal" id="merge-victory">
+        <div class="merge-panel">
+          <div class="mv-sheep" id="mv-sheep"></div>
+          <div class="mv-title">羊羊得亿！</div>
+          <div class="mv-sub">你召唤出了羊羊财神<br>新年必定羊羊得亿、财源滚滚！</div>
+          <div class="mv-stats">本轮合成 <b id="mv-score">0</b> 财气 · 投放 <b id="mv-drops">0</b> 次</div>
+          <button type="button" class="btn-primary" id="btn-mv-finish">圆满结束 · 收下祝福</button>
+          <button type="button" class="btn-ghost" id="btn-mv-again">再来一局</button>
+        </div>
+      </div>
+
+      <div class="merge-modal" id="merge-fail">
+        <div class="merge-panel">
+          <div class="mv-title small">财库满出来啦！</div>
+          <div class="mv-sub">别灰心，再试一次就能合成<br>羊羊财神啦～</div>
+          <div class="mv-stats">本轮合成 <b id="mf-score">0</b> 财气 · 投放 <b id="mf-drops">0</b> 次</div>
+          <button type="button" class="btn-primary" id="btn-mf-again">再来一局</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ 终幕：圆满祝福 ============ -->
+    <section id="overlay-ending" class="overlay">
+      <div class="ending-bg"></div>
+      <div class="ending-content">
+        <div class="ending-title"><span>羊羊得亿</span></div>
+        <div class="ending-sub">新年暴富 · 万事顺遂</div>
+        <div class="ending-cast" id="ending-cast"></div>
+        <div class="ending-card">
+          <p>供香起，财运迎；<br>健康到，漂亮染！</p>
+          <p class="small">财神爷已为你守好钱口袋：<br>财源广进 · 生活幸福 · 家庭和睦 · 工作顺遂</p>
+        </div>
+        <button type="button" class="btn-primary" id="btn-restart-all">再逛一次庙会</button>
+      </div>
+    </section>
+
+  </div>
+</div>
+
+<script src="js/sprites.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/fx.js"></script>
+<script src="js/catch-game.js"></script>
+<script src="js/merge-game.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
