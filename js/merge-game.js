@@ -624,8 +624,9 @@ window.MergeGame = (function () {
     $('btn-mv-finish').addEventListener('click', () => {
       Sound.sfx.click();
       const cb = onFinishCb;
+      const stats = { score, drops, gods };
       close();
-      if (cb) cb();
+      if (cb) cb(stats);
     });
   }
 

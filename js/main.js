@@ -11,6 +11,7 @@
   const ovCatch = $('overlay-catch');
   const ovIncense = $('overlay-incense');
   const ovMerge = $('overlay-merge');
+  const ovWish = $('overlay-wish');
   const ovEnding = $('overlay-ending');
 
   const app = {
@@ -18,6 +19,7 @@
     dialogueStarted: false,
     dialogueDone: false,
     incenseDone: false,
+    wishShown: false,
     endingShown: false
   };
 
@@ -43,6 +45,8 @@
     // 把“香头定位点”移进大鼎容器
     $('pov-ding-slot').appendChild($('inc-target'));
     $('lighter-body').innerHTML = Sprites.lighterSVG();
+
+    $('wish-mascot').innerHTML = Sprites.sheepGodSVG();
 
     $('ending-cast').innerHTML =
       `<div class="ec-sl l">${Sprites.sheepLion('ball')}</div>` +
@@ -226,7 +230,7 @@
       }
       bubble.classList.remove('show');
       Sound.sfx.click();
-      MergeGame.open({ onFinish: openEnding });
+      MergeGame.open({ onFinish: openWish });
     });
   }
 
@@ -441,8 +445,26 @@
   }
 
   /* ============================================================
-   * 8. 终幕
+   * 8. 愿望券 & 终幕
    * ============================================================ */
+  function openWish(stats) {
+    if (app.wishShown) return;
+    app.wishShown = true;
+    bubble.classList.remove('show');
+    const serial = 'YY-' + Math.floor(100000 + Math.random() * 900000);
+    $('wish-no').textContent = serial;
+    $('wish-score').textContent = (stats && stats.score) || 0;
+    ovWish.classList.add('on');
+    Sound.sfx.gold();
+    if (window.FX) {
+      FX.rain(4200, { interval: 130, count: 3 });
+      setTimeout(() => FX.burst(stage.clientWidth * 0.16, stage.clientHeight * 0.22, { count: 30, power: 340 }), 320);
+      setTimeout(() => FX.burst(stage.clientWidth * 0.84, stage.clientHeight * 0.22, { count: 30, power: 340 }), 820);
+      setTimeout(() => FX.burst(stage.clientWidth * 0.5, stage.clientHeight * 0.3, { count: 40, power: 380 }), 1400);
+    }
+    setTimeout(() => Sound.sfx.sheep(), 700);
+  }
+
   function openEnding() {
     if (app.endingShown) return;
     app.endingShown = true;
@@ -461,6 +483,11 @@
   }
 
   function initEnding() {
+    $('btn-wish-next').addEventListener('click', () => {
+      Sound.sfx.click();
+      ovWish.classList.remove('on');
+      openEnding();
+    });
     $('btn-restart-all').addEventListener('click', () => {
       Sound.sfx.click();
       location.reload();
