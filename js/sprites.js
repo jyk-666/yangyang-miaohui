@@ -177,7 +177,8 @@ window.Sprites = (function () {
                   <circle cx="${cx - 3}" cy="${cy - 3}" r="2.6" fill="#fff" opacity=".75"/>`;
       });
     });
-    const kx = isRight ? 30 : 130;
+    // 右门扇 SVG 在 CSS 里做了 scaleX(-1) 镜像，两扇都用 130 才能在门缝两侧对称
+    const kx = 130;
     return `<svg viewBox="0 0 160 340" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="none" class="svg-leaf">
   <defs>
     <linearGradient id="${u}b" x1="0" y1="0" x2="0" y2="1">

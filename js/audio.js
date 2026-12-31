@@ -23,6 +23,12 @@ window.Sound = (function () {
     if (p && p.catch) p.catch(() => {});
   }
 
+  // 页面打开即尝试播放：浏览器允许自动播放或微信内置浏览器里直接就响；
+  // 被自动播放策略拦下时，首次触摸（main.js 的 unlock）会再次触发
+  startBgm();
+  document.addEventListener('WeixinJSBridgeReady', startBgm, false);
+  if (window.WeixinJSBridge) startBgm();
+
   function ensure() {
     if (ctx) { if (ctx.state === 'suspended') ctx.resume(); return true; }
     const AC = window.AudioContext || window.webkitAudioContext;
